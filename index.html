@@ -127,11 +127,14 @@
   .login-card h3{margin:0 0 4px;font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold-soft)}
   .login-card .hint{font-size:12px;color:rgba(251,248,241,.6);margin-bottom:18px}
   .field{margin-bottom:14px}
-  .field label{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:6px}
-  .field input, .field select{
+  .login-card .field label{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:6px}
+  .login-card .field input, .login-card .field select{
     width:100%;padding:12px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);
-    color:var(--paper);border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;outline:none;
+    color:var(--paper)!important;border-radius:10px;font-family:'Outfit',sans-serif;font-size:15px;outline:none;
+    -webkit-text-fill-color:var(--paper);caret-color:var(--gold);letter-spacing:.05em;
   }
+  .login-card .field input[type=password]{letter-spacing:.25em;font-size:18px}
+  .login-card .field input::placeholder{color:rgba(241,217,138,.45)}
   .field input:focus,.field select:focus{border-color:var(--gold);background:rgba(255,255,255,.1)}
   .field select option{background:var(--navy);color:var(--paper)}
   .role-tabs{display:flex;gap:6px;margin-bottom:18px;background:rgba(0,0,0,.2);padding:4px;border-radius:12px}
@@ -305,6 +308,32 @@
   <div class="footer-note">Official Judging Portal · Access restricted to authorised personnel</div>
 </section>
 
+<!-- ========== CHANGE PASSWORD VIEW ========== -->
+<section id="view-changepass" class="view">
+  <div style="max-width:520px;margin:40px auto">
+    <div class="card" style="padding:36px">
+      <div class="sub" style="color:var(--gold);font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;margin-bottom:8px">First sign-in · Security step</div>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:36px;margin:0 0 6px;color:var(--navy)">Set your password</h2>
+      <p style="color:#555;font-size:14px;margin:0 0 22px">For security, please replace the default password with a unique one of your choice. You will use this new password on every future login.</p>
+      <div style="background:var(--paper-2);padding:12px 16px;border-radius:10px;margin-bottom:18px;border-left:3px solid var(--gold)">
+        <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--navy-2)">Account</div>
+        <div class="mono" id="changePassUser" style="font-size:14px;color:var(--navy);font-weight:600;margin-top:2px"></div>
+      </div>
+      <div class="field">
+        <label style="display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--navy-2);margin-bottom:6px">New Password (min 6 characters)</label>
+        <input type="password" id="newPass1" autocomplete="new-password" style="width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:10px;font-family:'Outfit',sans-serif;font-size:18px;background:#fff;color:#0a0f1f;-webkit-text-fill-color:#0a0f1f;letter-spacing:.25em;caret-color:var(--navy)"/>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label style="display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--navy-2);margin-bottom:6px">Confirm New Password</label>
+        <input type="password" id="newPass2" autocomplete="new-password" style="width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:10px;font-family:'Outfit',sans-serif;font-size:18px;background:#fff;color:#0a0f1f;-webkit-text-fill-color:#0a0f1f;letter-spacing:.25em;caret-color:var(--navy)"/>
+      </div>
+      <button class="btn primary" style="width:100%;margin-top:20px" onclick="submitPasswordChange()">Save Password &amp; Continue</button>
+      <div class="err" id="changePassErr" style="color:var(--bad);font-size:12px;margin-top:10px;min-height:16px"></div>
+      <p style="font-size:11px;color:#888;margin-top:14px;text-align:center">⚠ Remember this password carefully. If lost, only the Super Admin can reset it from their panel.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ========== COORDINATOR VIEW ========== -->
 <section id="view-coordinator" class="view">
   <div class="page-head">
@@ -387,6 +416,12 @@
   </div>
 
   <div class="card">
+    <h3>Password Resets <span class="badge">Admin</span></h3>
+    <p style="color:#555;font-size:13px;margin-top:-8px">If a coordinator or judge forgets their password, reset it here. Their account will revert to the default password and be asked to set a new one on next login.</p>
+    <div id="userResetList"></div>
+  </div>
+
+  <div class="card">
     <h3>All Activities Overview</h3>
     <div id="adminOverview"></div>
   </div>
@@ -459,10 +494,35 @@ const ALL_CREDS = ACTIVITIES.map(credsFor);
 /* ---------- State ---------- */
 let STATE = {
   /* keyed by activity name */
-  activities: {}   /* { [name]: { criteria:[{name,max}], participants:[{id,name,team}], scores:{ judge01:{partId:{critName:mark}}, judge02:{...} } } } */
+  activities: {},   /* { [name]: { criteria, participants, scores } } */
+  /* custom passwords keyed by username, stored as simple hash */
+  users: {}         /* { [username]: { hash, changedAt } } */
 };
 let CURRENT = { role:null, activity:null, slot:null, user:null };
 let API_URL = localStorage.getItem("gen2026_api") || "";
+
+/* ---------- Password hashing (simple, for obfuscation — not cryptographic) ---------- */
+function hashPass(s){
+  let h1 = 0xdeadbeef ^ 0x41, h2 = 0x41c6ce57 ^ 0x41;
+  for(let i=0;i<s.length;i++){
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1>>>0)).toString(16);
+}
+function checkPassword(username, enteredPass, defaultPass){
+  if(!STATE.users) STATE.users = {};
+  const record = STATE.users[username];
+  if(record){
+    // custom password has been set — only it works
+    return { ok: record.hash === hashPass(enteredPass), firstLogin:false };
+  }
+  // no custom password yet — default works, and this counts as first login
+  return { ok: enteredPass === defaultPass, firstLogin:true };
+}
 
 /* ---------- Backend code (for display/copy) ---------- */
 const BACKEND_CODE = `/* Genesis 2026 Judging Portal · Apps Script backend */
@@ -551,25 +611,56 @@ function doLogin(){
   const r = currentLoginRole();
   const pass = $("loginPass").value;
   const err = $("loginErr"); err.textContent="";
+  if(!pass){ err.textContent="Enter password."; return; }
+
   if(r==="admin"){
-    if(pass!==SUPER_ADMIN.pass){ err.textContent="Invalid super admin password."; return; }
+    const check = checkPassword(SUPER_ADMIN.user, pass, SUPER_ADMIN.pass);
+    if(!check.ok){ err.textContent="Invalid super admin password."; return; }
     CURRENT = {role:"admin", user:SUPER_ADMIN.user};
+    if(check.firstLogin){ openChangePassword(); return; }
     syncFromCloud(true).then(()=>{ renderAdmin(); showView("admin"); });
     return;
   }
   const act = $("loginActivity").value;
   const c = credsFor(act);
   if(r==="coordinator"){
-    if(pass!==c.coordinator.pass){ err.textContent="Invalid coordinator password."; return; }
+    const check = checkPassword(c.coordinator.user, pass, c.coordinator.pass);
+    if(!check.ok){ err.textContent="Invalid coordinator password."; return; }
     CURRENT = {role:"coordinator", activity:act, user:c.coordinator.user};
+    if(check.firstLogin){ openChangePassword(); return; }
     syncFromCloud(true).then(()=>{ ensureActivity(act); renderCoordinator(); showView("coordinator"); });
   }else{
     const slot = $("loginJudgeSlot").value;
-    const expected = c[slot].pass;
-    if(pass!==expected){ err.textContent="Invalid judge password."; return; }
+    const check = checkPassword(c[slot].user, pass, c[slot].pass);
+    if(!check.ok){ err.textContent="Invalid judge password."; return; }
     CURRENT = {role:"judge", activity:act, slot:slot, user:c[slot].user};
+    if(check.firstLogin){ openChangePassword(); return; }
     syncFromCloud(true).then(()=>{ ensureActivity(act); renderJudge(); showView("judge"); });
   }
+}
+
+/* ---------- Forced password change on first login ---------- */
+function openChangePassword(){
+  $("changePassUser").textContent = CURRENT.user;
+  $("newPass1").value = "";
+  $("newPass2").value = "";
+  $("changePassErr").textContent = "";
+  showView("changepass");
+}
+async function submitPasswordChange(){
+  const p1 = $("newPass1").value;
+  const p2 = $("newPass2").value;
+  const err = $("changePassErr"); err.textContent="";
+  if(p1.length < 6){ err.textContent="Password must be at least 6 characters."; return; }
+  if(p1 !== p2){ err.textContent="Passwords do not match."; return; }
+  if(!STATE.users) STATE.users = {};
+  STATE.users[CURRENT.user] = { hash: hashPass(p1), changedAt: new Date().toISOString() };
+  await pushToCloud();
+  toast("Password updated. Please sign in with your new password.","ok");
+  // force re-login with the new password (safer + confirms they remember it)
+  CURRENT = {role:null};
+  $("loginPass").value = "";
+  showView("login");
 }
 function logout(){
   CURRENT = {role:null};
@@ -757,6 +848,33 @@ function renderAdmin(){
     </details>`;
   });
   $("adminOverview").innerHTML = html;
+  renderUserResetList();
+}
+function renderUserResetList(){
+  const users = STATE.users || {};
+  const entries = Object.entries(users).filter(([u])=>u!==SUPER_ADMIN.user);
+  const box = $("userResetList");
+  if(!entries.length){
+    box.innerHTML = `<p style="color:#888;font-size:13px">No users have set custom passwords yet. Everyone is still using their default credentials.</p>`;
+    return;
+  }
+  let h = `<table><thead><tr><th>Username</th><th>Password changed</th><th></th></tr></thead><tbody>`;
+  entries.sort((a,b)=>a[0].localeCompare(b[0])).forEach(([u,rec])=>{
+    const when = rec.changedAt ? new Date(rec.changedAt).toLocaleString() : "—";
+    h += `<tr><td class="mono" style="font-size:12px">${escapeHtml(u)}</td><td style="font-size:12px;color:#555">${when}</td>
+      <td style="text-align:right"><button class="btn sm danger" onclick="resetUserPassword('${escapeAttr(u)}')">Reset to default</button></td></tr>`;
+  });
+  h += `</tbody></table>`;
+  box.innerHTML = h;
+}
+async function resetUserPassword(username){
+  if(!confirm(`Reset password for ${username}?\n\nThey will log in with the default password and be asked to set a new one.`)) return;
+  if(STATE.users && STATE.users[username]){
+    delete STATE.users[username];
+    await pushToCloud();
+    renderUserResetList();
+    toast(`Password reset for ${username}`,"ok");
+  }
 }
 function renderAdminTable(a){
   const rows = a.participants.map(p=>{
