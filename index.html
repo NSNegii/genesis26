@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Genesis 2026 · Judging Portal · DGU</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b1a3a;
+    --navy-2:#142a55;
+    --gold:#d4af37;
+    --gold-soft:#f1d98a;
+    --ink:#0a0f1f;
+    --paper:#fbf8f1;
+    --paper-2:#f3ecd8;
+    --line:rgba(212,175,55,.35);
+    --ok:#2e7d4f;
+    --bad:#b23a48;
+    --shadow:0 20px 60px -20px rgba(11,26,58,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(212,175,55,.18), transparent 60%),
+      radial-gradient(900px 500px at 100% 110%, rgba(11,26,58,.12), transparent 60%),
+      var(--paper);
+    min-height:100vh;
+  }
+  .serif{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.01em}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* top bar */
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 28px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(11,26,58,.96),rgba(11,26,58,.88));
+    color:var(--paper);position:sticky;top:0;z-index:50;backdrop-filter:blur(6px);
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand .mark{
+    width:42px;height:42px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, var(--gold), #8a6a12);
+    box-shadow:0 0 0 2px var(--navy), 0 0 0 3px var(--gold);
+    display:grid;place-items:center;color:var(--navy);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:22px;
+  }
+  .brand h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;color:var(--gold-soft);letter-spacing:.2em;text-transform:uppercase}
+  .top-right{display:flex;align-items:center;gap:10px}
+  .btn{
+    border:1px solid var(--gold);background:transparent;color:var(--gold-soft);
+    padding:9px 16px;border-radius:999px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;
+    letter-spacing:.05em;text-transform:uppercase;transition:.2s;
+  }
+  .btn:hover{background:var(--gold);color:var(--navy)}
+  .btn.primary{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .btn.primary:hover{background:var(--gold-soft)}
+  .btn.ghost{border-color:rgba(11,26,58,.2);color:var(--navy)}
+  .btn.ghost:hover{background:var(--navy);color:var(--paper)}
+  .btn.danger{border-color:var(--bad);color:var(--bad)}
+  .btn.danger:hover{background:var(--bad);color:white}
+  .btn.sm{padding:6px 12px;font-size:11px}
+
+  /* main layout */
+  main{max-width:1280px;margin:0 auto;padding:32px 24px 80px}
+  .view{display:none;animation:fade .4s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* login */
+  .hero{
+    display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:stretch;
+    padding:0;border:1px solid var(--line);border-radius:22px;
+    background:linear-gradient(135deg,#fff 0%, var(--paper-2) 100%);
+    box-shadow:var(--shadow);position:relative;overflow:hidden;min-height:560px;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:auto -120px -120px auto;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle, rgba(212,175,55,.28), transparent 65%);pointer-events:none;
+  }
+  .hero::after{
+    content:"";position:absolute;top:-80px;left:-80px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle, rgba(11,26,58,.10), transparent 70%);pointer-events:none;
+  }
+  .hero-left{
+    padding:60px 56px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;
+  }
+  .hero-left .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--navy-2);font-weight:600;margin-bottom:28px;
+  }
+  .hero-left .eyebrow .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--gold);
+    box-shadow:0 0 0 4px rgba(212,175,55,.2);animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(212,175,55,.2)}50%{box-shadow:0 0 0 8px rgba(212,175,55,.05)}}
+  .hero h2.display{
+    font-family:'Cormorant Garamond',serif;font-size:92px;line-height:.92;margin:0;color:var(--navy);
+    font-weight:500;letter-spacing:-.02em;
+  }
+  .hero h2.display em{
+    display:block;font-style:italic;font-weight:400;font-size:36px;color:var(--gold);
+    margin-top:14px;letter-spacing:.04em;
+  }
+  .hero h2.display .ampersign{
+    display:inline-block;color:var(--gold);font-weight:600;
+  }
+  .hero .rule{
+    width:80px;height:2px;background:linear-gradient(90deg,var(--gold),transparent);
+    margin:32px 0 24px;
+  }
+  .hero .venue{
+    font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--navy);margin:0;line-height:1.4;font-weight:500;
+  }
+  .hero .venue span{
+    display:block;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.25em;text-transform:uppercase;
+    color:var(--navy-2);font-weight:500;margin-top:6px;
+  }
+
+  .login-card{
+    background:var(--navy);color:var(--paper);border-radius:0;padding:48px 40px;
+    box-shadow:-30px 0 60px -20px rgba(11,26,58,.4);position:relative;z-index:2;
+    display:flex;flex-direction:column;justify-content:center;
+    border-left:3px solid var(--gold);
+  }
+  .login-card h3{margin:0 0 4px;font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold-soft)}
+  .login-card .hint{font-size:12px;color:rgba(251,248,241,.6);margin-bottom:18px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:6px}
+  .field input, .field select{
+    width:100%;padding:12px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);
+    color:var(--paper);border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;outline:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--gold);background:rgba(255,255,255,.1)}
+  .field select option{background:var(--navy);color:var(--paper)}
+  .role-tabs{display:flex;gap:6px;margin-bottom:18px;background:rgba(0,0,0,.2);padding:4px;border-radius:12px}
+  .role-tabs button{
+    flex:1;padding:10px;background:transparent;border:none;color:var(--gold-soft);cursor:pointer;
+    border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  }
+  .role-tabs button.active{background:var(--gold);color:var(--navy);font-weight:600}
+  .err{color:#ffb4b4;font-size:12px;margin-top:8px;min-height:16px}
+
+  /* settings drawer */
+  .settings-modal{
+    position:fixed;inset:0;background:rgba(10,15,31,.7);display:none;align-items:center;justify-content:center;z-index:100;
+  }
+  .settings-modal.open{display:flex}
+  .settings-modal .panel{
+    background:var(--paper);border-radius:16px;padding:28px;max-width:560px;width:92%;max-height:86vh;overflow:auto;
+    border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .settings-modal h3{margin-top:0;font-family:'Cormorant Garamond',serif;color:var(--navy);font-size:26px}
+  .settings-modal label{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--navy-2);margin:14px 0 6px}
+  .settings-modal input,.settings-modal textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-family:'JetBrains Mono',monospace;
+    font-size:12px;background:#fff;
+  }
+  .settings-modal textarea{min-height:180px;resize:vertical}
+  .settings-modal .row{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap}
+  .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:6px;vertical-align:middle}
+  .status-dot.ok{background:var(--ok)}
+  .status-dot.err{background:var(--bad)}
+
+  /* dashboard common */
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;gap:20px;flex-wrap:wrap}
+  .page-head h2{font-family:'Cormorant Garamond',serif;font-size:42px;margin:0;color:var(--navy);line-height:1}
+  .page-head .sub{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 8px 30px -15px rgba(11,26,58,.2)}
+  .card h3{margin:0 0 14px;font-family:'Cormorant Garamond',serif;color:var(--navy);font-size:24px;display:flex;align-items:center;gap:10px}
+  .card h3 .badge{font-family:'Outfit',sans-serif;font-size:10px;background:var(--gold);color:var(--navy);padding:3px 8px;border-radius:999px;letter-spacing:.1em;text-transform:uppercase}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy-2);background:var(--paper-2)}
+  tbody tr:hover{background:var(--paper-2)}
+  td input{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-family:inherit;font-size:13px;width:100%;background:#fff}
+  td input[type=number]{width:80px}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:860px){
+    .grid-2,.grid-3{grid-template-columns:1fr}
+    .hero{grid-template-columns:1fr;min-height:auto}
+    .hero-left{padding:40px 28px 30px}
+    .hero h2.display{font-size:64px}
+    .hero h2.display em{font-size:26px}
+    .login-card{padding:32px 28px;border-left:none;border-top:3px solid var(--gold);box-shadow:none}
+  }
+
+  .stat{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:var(--paper);padding:20px;border-radius:12px}
+  .stat .num{font-family:'Cormorant Garamond',serif;font-size:42px;color:var(--gold);line-height:1}
+  .stat .lbl{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-soft);margin-top:4px}
+
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+  .pill.ok{background:rgba(46,125,79,.15);color:var(--ok)}
+  .pill.pending{background:rgba(212,175,55,.18);color:#8a6a12}
+  .pill.none{background:rgba(178,58,72,.12);color:var(--bad)}
+
+  .activity-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
+  .act-card{
+    border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;cursor:pointer;transition:.2s;position:relative;
+  }
+  .act-card:hover{transform:translateY(-2px);box-shadow:0 10px 25px -10px rgba(11,26,58,.25);border-color:var(--gold)}
+  .act-card h4{margin:0 0 6px;font-family:'Cormorant Garamond',serif;color:var(--navy);font-size:18px}
+  .act-card .who{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy-2)}
+
+  .toast{
+    position:fixed;bottom:30px;right:30px;background:var(--navy);color:var(--paper);padding:14px 20px;
+    border-radius:10px;border-left:4px solid var(--gold);box-shadow:var(--shadow);z-index:200;
+    font-size:13px;max-width:360px;display:none;animation:slide .3s ease;
+  }
+  .toast.ok{border-left-color:var(--ok)}
+  .toast.err{border-left-color:var(--bad)}
+  .toast.show{display:block}
+  @keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+
+  .footer-note{text-align:center;color:var(--navy-2);font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin-top:40px}
+  .footer-note::before,.footer-note::after{content:"✦";color:var(--gold);margin:0 10px}
+
+  .crud-row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .crud-row input{flex:1;min-width:160px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;background:#fff}
+
+  .score-input{width:70px!important;text-align:center;font-weight:600}
+  .total-cell{font-weight:700;color:var(--navy);font-family:'Cormorant Garamond',serif;font-size:18px}
+
+  details{background:var(--paper-2);padding:14px 18px;border-radius:10px;margin-bottom:12px;border:1px solid var(--line)}
+  details summary{cursor:pointer;font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--navy);font-weight:600}
+  details[open] summary{margin-bottom:12px}
+
+  .rank-1{background:linear-gradient(90deg,rgba(212,175,55,.25),transparent)!important}
+  .rank-2{background:linear-gradient(90deg,rgba(192,192,192,.3),transparent)!important}
+  .rank-3{background:linear-gradient(90deg,rgba(205,127,50,.25),transparent)!important}
+  .rank-badge{display:inline-block;width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;font-weight:700;font-size:12px;margin-right:8px;background:var(--paper-2);color:var(--navy)}
+  .rank-1 .rank-badge{background:var(--gold);color:var(--navy)}
+  .rank-2 .rank-badge{background:#c0c0c0;color:var(--navy)}
+  .rank-3 .rank-badge{background:#cd7f32;color:white}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">G</div>
+    <div>
+      <h1>Genesis 2026 · Judging Portal</h1>
+      <small>DBS Global University · Dehradun</small>
+    </div>
+  </div>
+  <div class="top-right">
+    <span id="connStatus" class="mono" style="font-size:11px;color:var(--gold-soft)"><span class="status-dot"></span>Offline</span>
+    <button class="btn sm" onclick="openSettings()">⚙ Settings</button>
+    <button id="logoutBtn" class="btn sm" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== LOGIN VIEW ========== -->
+<section id="view-login" class="view active">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="eyebrow">
+        <span class="dot"></span>All India Inter-University Festival
+      </div>
+      <h2 class="display"><span class="ampersign">G</span>enesis<br/><em>Twenty&nbsp;Twenty&nbsp;Six</em></h2>
+      <div class="rule"></div>
+      <p class="venue">DBS Global University<br/><span>Dehradun · Uttarakhand</span></p>
+    </div>
+    <div class="login-card">
+      <h3>Sign in</h3>
+      <div class="hint">Select your role and enter credentials</div>
+      <div class="role-tabs">
+        <button data-role="coordinator" class="active" onclick="setRole('coordinator')">Coordinator</button>
+        <button data-role="judge" onclick="setRole('judge')">Judge</button>
+        <button data-role="admin" onclick="setRole('admin')">Super Admin</button>
+      </div>
+      <div class="field" id="activityPickField">
+        <label>Activity</label>
+        <select id="loginActivity"></select>
+      </div>
+      <div class="field" id="judgeSlotField" style="display:none">
+        <label>Judge slot</label>
+        <select id="loginJudgeSlot">
+          <option value="judge01">Judge 01</option>
+          <option value="judge02">Judge 02</option>
+          <option value="judge03">Judge 03</option>
+          <option value="judge04">Judge 04</option>
+          <option value="judge05">Judge 05</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="loginUser" autocomplete="off" placeholder="auto-filled from selection" readonly />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPass" autocomplete="off" />
+      </div>
+      <button class="btn primary" style="width:100%;margin-top:6px" onclick="doLogin()">Enter Portal</button>
+      <div class="err" id="loginErr"></div>
+    </div>
+  </div>
+  <div class="footer-note">Official Judging Portal · Access restricted to authorised personnel</div>
+</section>
+
+<!-- ========== COORDINATOR VIEW ========== -->
+<section id="view-coordinator" class="view">
+  <div class="page-head">
+    <div>
+      <div class="sub" id="coordActivityName">Activity</div>
+      <h2>Coordinator Desk</h2>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" onclick="syncFromCloud()">↻ Refresh</button>
+      <button class="btn primary" onclick="saveCoordSetup()">Save Setup</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Score Criteria <span class="badge">Design</span></h3>
+    <p style="color:#555;font-size:13px;margin-top:-8px">Define how judges will score. Add rows for each criterion with a max mark. Total max is computed automatically.</p>
+    <table id="criteriaTable">
+      <thead><tr><th style="width:60px">#</th><th>Criterion</th><th style="width:140px">Max marks</th><th style="width:100px"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="crud-row">
+      <input id="newCritName" placeholder="e.g. Creativity" />
+      <input id="newCritMax" type="number" placeholder="Max (e.g. 20)" style="max-width:160px" />
+      <button class="btn ghost" onclick="addCriterion()">+ Add Criterion</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Participants <span class="badge">Roster</span></h3>
+    <table id="partTable">
+      <thead><tr><th style="width:60px">#</th><th>Name</th><th>Team / College</th><th style="width:100px"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="crud-row">
+      <input id="newPartName" placeholder="Participant name" />
+      <input id="newPartTeam" placeholder="Team / College (optional)" />
+      <button class="btn ghost" onclick="addParticipant()">+ Add Participant</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Consolidated Results <span class="badge">Live</span></h3>
+    <p style="color:#555;font-size:13px;margin-top:-8px">Averages across all 5 judges once they submit their scores.</p>
+    <div id="coordResults"></div>
+    <button class="btn ghost" style="margin-top:12px" onclick="downloadActivityCSV()">⬇ Download this activity as CSV</button>
+  </div>
+</section>
+
+<!-- ========== JUDGE VIEW ========== -->
+<section id="view-judge" class="view">
+  <div class="page-head">
+    <div>
+      <div class="sub" id="judgeActivityName">Activity</div>
+      <h2 id="judgeHeading">Judge's Sheet</h2>
+    </div>
+    <button class="btn primary" onclick="submitJudgeScores()">Submit Scores</button>
+  </div>
+  <div class="card">
+    <div id="judgeSheetArea"></div>
+  </div>
+</section>
+
+<!-- ========== SUPER ADMIN VIEW ========== -->
+<section id="view-admin" class="view">
+  <div class="page-head">
+    <div>
+      <div class="sub">Super Admin</div>
+      <h2>Master Control</h2>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" onclick="syncFromCloud()">↻ Refresh</button>
+      <button class="btn primary" onclick="downloadMasterExcel()">⬇ Download Master Excel</button>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:20px">
+    <div class="stat"><div class="num" id="statActivities">0</div><div class="lbl">Activities Configured</div></div>
+    <div class="stat"><div class="num" id="statJudged">0</div><div class="lbl">Judges Submitted</div></div>
+    <div class="stat"><div class="num" id="statParticipants">0</div><div class="lbl">Total Participants</div></div>
+  </div>
+
+  <div class="card">
+    <h3>All Activities Overview</h3>
+    <div id="adminOverview"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- Settings Modal -->
+<div class="settings-modal" id="settingsModal">
+  <div class="panel">
+    <h3>Settings &amp; Deployment</h3>
+    <p style="font-size:13px;color:#555">Configure the Google Apps Script Web App URL for cloud sync. Without this, the app works offline on this device only.</p>
+
+    <label>Apps Script Web App URL</label>
+    <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    <div style="margin-top:8px;font-size:12px;color:#666"><span id="apiDot" class="status-dot"></span><span id="apiStatusText">Not configured</span></div>
+    <p style="font-size:12px;color:#888;margin-top:10px">Paste your deployed Apps Script Web App URL to enable cross-device sync. Leave blank to use local storage only.</p>
+
+    <div class="row">
+      <button class="btn ghost" onclick="closeSettings()">Close</button>
+      <button class="btn primary" onclick="saveSettings()">Test &amp; Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   GENESIS 2026 · JUDGING PORTAL
+   Single-file HTML app with Google Sheets backend
+============================================================ */
+
+/* ---------- Activities ---------- */
+const ACTIVITIES = [
+  "Management Dumb Charades","Code-De-Code","Investrix","Solo Dance (Western) Prelims","Elevator Pitch",
+  "HR Squad","Janta Ki Adalat","Street Play","Solo Dance (Western) Finals","Group Dance",
+  "Fashion Show","JAM","English Debate","Art Competition","Case Study: Solve It",
+  "Biznex","Bizquiz","Duet Vocal (Prelims)","Devil's Advocate","Order! Order — The Courtroom Clash",
+  "Rise of the AutoBots","Duet Vocal (Finals)","War of Bands","Glam Night Performance",
+  "CINEMATO — VLOG The Verse","CINEMATO — Campus Uncut","Solo Dance Classical (Indian) Prelims",
+  "Solo Vocal (Prelims)","Solo Vocal Finals","Solo Dance Classical (Indian) Finals",
+  "Prize Distribution","Bollywood Night","BrandAid Winner Announcement & Felicitation"
+];
+
+/* Generate short slug for usernames */
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,18)}
+
+/* ---------- Credentials ---------- */
+/* One coordinator + two judges per activity + one super admin.
+   Pattern: coord_<slug>/gen2026!C  ,  j1_<slug>/gen2026!J1 , j2_<slug>/gen2026!J2 */
+const SUPER_ADMIN = { user:"superadmin", pass:"genesis2026#Dean" };
+
+const JUDGE_SLOTS = ["judge01","judge02","judge03","judge04","judge05"];
+const JUDGE_LABELS = {judge01:"Judge 01",judge02:"Judge 02",judge03:"Judge 03",judge04:"Judge 04",judge05:"Judge 05"};
+function credsFor(act){
+  const s = slug(act);
+  return {
+    activity: act,
+    coordinator: { user:"coord_"+s, pass:"gen2026!C" },
+    judge01: { user:"j1_"+s, pass:"gen2026!J1" },
+    judge02: { user:"j2_"+s, pass:"gen2026!J2" },
+    judge03: { user:"j3_"+s, pass:"gen2026!J3" },
+    judge04: { user:"j4_"+s, pass:"gen2026!J4" },
+    judge05: { user:"j5_"+s, pass:"gen2026!J5" }
+  };
+}
+const ALL_CREDS = ACTIVITIES.map(credsFor);
+
+/* ---------- State ---------- */
+let STATE = {
+  /* keyed by activity name */
+  activities: {}   /* { [name]: { criteria:[{name,max}], participants:[{id,name,team}], scores:{ judge01:{partId:{critName:mark}}, judge02:{...} } } } */
+};
+let CURRENT = { role:null, activity:null, slot:null, user:null };
+let API_URL = localStorage.getItem("gen2026_api") || "";
+
+/* ---------- Backend code (for display/copy) ---------- */
+const BACKEND_CODE = `/* Genesis 2026 Judging Portal · Apps Script backend */
+const SHEET_NAME = "genesis2026_state";
+
+function doGet(e){
+  const out = getState();
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e){
+  try{
+    const body = JSON.parse(e.postData.contents);
+    if(body.action === "save"){ saveState(body.state); return json({ok:true}); }
+    if(body.action === "load"){ return json(getState()); }
+    return json({ok:false,err:"unknown action"});
+  }catch(err){ return json({ok:false,err:String(err)}); }
+}
+function json(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function sheet(){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if(!sh){ sh = ss.insertSheet(SHEET_NAME); sh.getRange("A1").setValue("state"); }
+  return sh;
+}
+function getState(){
+  const v = sheet().getRange("B1").getValue();
+  if(!v) return {ok:true, state:{activities:{}}};
+  try{ return {ok:true, state: JSON.parse(v)}; }catch(e){ return {ok:true, state:{activities:{}}}; }
+}
+function saveState(state){
+  sheet().getRange("B1").setValue(JSON.stringify(state));
+}`;
+
+/* ---------- UI helpers ---------- */
+function $(id){return document.getElementById(id)}
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $("view-"+name).classList.add("active");
+  $("logoutBtn").style.display = name==="login" ? "none" : "inline-block";
+}
+function toast(msg, kind){
+  const t = $("toast"); t.textContent = msg; t.className = "toast show "+(kind||"");
+  setTimeout(()=>t.classList.remove("show"), 3200);
+}
+
+/* ---------- Login ---------- */
+function populateActivityDropdown(){
+  const sel = $("loginActivity");
+  sel.innerHTML = ACTIVITIES.map(a=>`<option value="${a}">${a}</option>`).join("");
+  sel.addEventListener("change", updateLoginUsername);
+  $("loginJudgeSlot").addEventListener("change", updateLoginUsername);
+  updateLoginUsername();
+}
+function setRole(r){
+  document.querySelectorAll(".role-tabs button").forEach(b=>b.classList.toggle("active", b.dataset.role===r));
+  if(r==="admin"){
+    $("activityPickField").style.display="none";
+    $("judgeSlotField").style.display="none";
+    $("loginUser").value = SUPER_ADMIN.user;
+  }else if(r==="coordinator"){
+    $("activityPickField").style.display="";
+    $("judgeSlotField").style.display="none";
+    updateLoginUsername();
+  }else{
+    $("activityPickField").style.display="";
+    $("judgeSlotField").style.display="";
+    updateLoginUsername();
+  }
+  $("loginUser").dataset.role = r;
+}
+function currentLoginRole(){
+  return document.querySelector(".role-tabs button.active").dataset.role;
+}
+function updateLoginUsername(){
+  const r = currentLoginRole();
+  if(r==="admin"){ $("loginUser").value = SUPER_ADMIN.user; return; }
+  const act = $("loginActivity").value;
+  const c = credsFor(act);
+  if(r==="coordinator") $("loginUser").value = c.coordinator.user;
+  else{
+    const slot = $("loginJudgeSlot").value;
+    $("loginUser").value = credsFor(act)[slot].user;
+  }
+}
+function doLogin(){
+  const r = currentLoginRole();
+  const pass = $("loginPass").value;
+  const err = $("loginErr"); err.textContent="";
+  if(r==="admin"){
+    if(pass!==SUPER_ADMIN.pass){ err.textContent="Invalid super admin password."; return; }
+    CURRENT = {role:"admin", user:SUPER_ADMIN.user};
+    syncFromCloud(true).then(()=>{ renderAdmin(); showView("admin"); });
+    return;
+  }
+  const act = $("loginActivity").value;
+  const c = credsFor(act);
+  if(r==="coordinator"){
+    if(pass!==c.coordinator.pass){ err.textContent="Invalid coordinator password."; return; }
+    CURRENT = {role:"coordinator", activity:act, user:c.coordinator.user};
+    syncFromCloud(true).then(()=>{ ensureActivity(act); renderCoordinator(); showView("coordinator"); });
+  }else{
+    const slot = $("loginJudgeSlot").value;
+    const expected = c[slot].pass;
+    if(pass!==expected){ err.textContent="Invalid judge password."; return; }
+    CURRENT = {role:"judge", activity:act, slot:slot, user:c[slot].user};
+    syncFromCloud(true).then(()=>{ ensureActivity(act); renderJudge(); showView("judge"); });
+  }
+}
+function logout(){
+  CURRENT = {role:null};
+  $("loginPass").value="";
+  showView("login");
+}
+
+/* ---------- State helpers ---------- */
+function ensureActivity(name){
+  if(!STATE.activities[name]){
+    STATE.activities[name] = { criteria:[], participants:[], scores:{} };
+  }
+  const a = STATE.activities[name];
+  if(!a.criteria) a.criteria=[];
+  if(!a.participants) a.participants=[];
+  if(!a.scores) a.scores={};
+  JUDGE_SLOTS.forEach(s=>{ if(!a.scores[s]) a.scores[s]={}; });
+}
+function newId(){return Math.random().toString(36).slice(2,9)}
+
+/* ---------- Coordinator view ---------- */
+function renderCoordinator(){
+  const act = CURRENT.activity;
+  $("coordActivityName").textContent = act;
+  const a = STATE.activities[act];
+
+  /* criteria */
+  const ctb = $("criteriaTable").querySelector("tbody");
+  ctb.innerHTML = a.criteria.map((c,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><input value="${escapeHtml(c.name)}" onchange="editCrit(${i},'name',this.value)"/></td>
+      <td><input type="number" value="${c.max}" onchange="editCrit(${i},'max',Number(this.value))"/></td>
+      <td><button class="btn sm danger" onclick="delCrit(${i})">Remove</button></td>
+    </tr>`).join("") +
+    `<tr><td></td><td style="font-weight:600">TOTAL MAX</td><td class="total-cell">${a.criteria.reduce((s,c)=>s+Number(c.max||0),0)}</td><td></td></tr>`;
+
+  /* participants */
+  const ptb = $("partTable").querySelector("tbody");
+  ptb.innerHTML = a.participants.map((p,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><input value="${escapeHtml(p.name)}" onchange="editPart('${p.id}','name',this.value)"/></td>
+      <td><input value="${escapeHtml(p.team||'')}" onchange="editPart('${p.id}','team',this.value)"/></td>
+      <td><button class="btn sm danger" onclick="delPart('${p.id}')">Remove</button></td>
+    </tr>`).join("");
+
+  renderCoordResults();
+}
+function addCriterion(){
+  const n = $("newCritName").value.trim();
+  const m = Number($("newCritMax").value);
+  if(!n || !m){ toast("Enter criterion name and max marks","err"); return; }
+  STATE.activities[CURRENT.activity].criteria.push({name:n,max:m});
+  $("newCritName").value=""; $("newCritMax").value="";
+  renderCoordinator();
+}
+function editCrit(i,f,v){ STATE.activities[CURRENT.activity].criteria[i][f]=v; renderCoordinator(); }
+function delCrit(i){ STATE.activities[CURRENT.activity].criteria.splice(i,1); renderCoordinator(); }
+function addParticipant(){
+  const n = $("newPartName").value.trim();
+  if(!n){ toast("Enter participant name","err"); return; }
+  STATE.activities[CURRENT.activity].participants.push({id:newId(),name:n,team:$("newPartTeam").value.trim()});
+  $("newPartName").value=""; $("newPartTeam").value="";
+  renderCoordinator();
+}
+function editPart(id,f,v){
+  const a = STATE.activities[CURRENT.activity];
+  const p = a.participants.find(x=>x.id===id); if(p) p[f]=v;
+}
+function delPart(id){
+  const a = STATE.activities[CURRENT.activity];
+  a.participants = a.participants.filter(x=>x.id!==id);
+  JUDGE_SLOTS.forEach(s=>{ delete a.scores[s][id]; });
+  renderCoordinator();
+}
+function saveCoordSetup(){ pushToCloud().then(()=>toast("Setup saved & synced","ok")); }
+
+function renderCoordResults(){
+  const act = CURRENT.activity;
+  const a = STATE.activities[act];
+  const box = $("coordResults");
+  if(!a.participants.length){ box.innerHTML = `<p style="color:#888">No participants yet.</p>`; return; }
+  const rows = a.participants.map(p=>{
+    const totals = JUDGE_SLOTS.map(s=>sumScore(a,s,p.id));
+    const valid = totals.filter(t=>t!==null);
+    const avg = valid.length ? valid.reduce((x,y)=>x+y,0)/valid.length : null;
+    return {p, totals, valid, avg};
+  }).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+  let html = `<div style="overflow-x:auto"><table><thead><tr><th>Rank</th><th>Participant</th><th>Team</th>`;
+  JUDGE_SLOTS.forEach((s,i)=> html += `<th>J${i+1}</th>`);
+  html += `<th>Average</th><th>Status</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    const rankClass = i<3 && r.avg!==null ? `rank-${i+1}` : "";
+    const badge = r.avg!==null ? `<span class="rank-badge">${i+1}</span>` : "";
+    const status = r.valid.length===5 ? `<span class="pill ok">Complete</span>`
+                 : r.valid.length>0 ? `<span class="pill pending">${r.valid.length}/5</span>`
+                 : `<span class="pill none">Awaiting</span>`;
+    html += `<tr class="${rankClass}"><td>${badge}</td><td>${escapeHtml(r.p.name)}</td><td>${escapeHtml(r.p.team||"")}</td>`;
+    r.totals.forEach(t=> html += `<td>${t??"—"}</td>`);
+    html += `<td class="total-cell">${r.avg!==null?r.avg.toFixed(1):"—"}</td><td>${status}</td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+  box.innerHTML = html;
+}
+function sumScore(a, judge, pid){
+  const s = a.scores[judge][pid];
+  if(!s) return null;
+  let total=0, any=false;
+  a.criteria.forEach(c=>{ if(s[c.name]!=null && s[c.name]!==""){ total += Number(s[c.name])||0; any=true; } });
+  return any ? total : null;
+}
+
+/* ---------- Judge view ---------- */
+function renderJudge(){
+  const act = CURRENT.activity;
+  $("judgeActivityName").textContent = act;
+  $("judgeHeading").textContent = JUDGE_LABELS[CURRENT.slot]+" · Score Sheet";
+  const a = STATE.activities[act];
+  const box = $("judgeSheetArea");
+  if(!a.criteria.length || !a.participants.length){
+    box.innerHTML = `<p style="color:#888">The activity coordinator has not finished setting up criteria or participants yet. Please check back shortly.</p>`;
+    return;
+  }
+  const myScores = a.scores[CURRENT.slot];
+  let html = `<table><thead><tr><th style="min-width:160px">Participant</th>`;
+  a.criteria.forEach(c=> html += `<th>${escapeHtml(c.name)}<br/><span style="font-weight:400;color:#888">/ ${c.max}</span></th>`);
+  html += `<th>Total</th></tr></thead><tbody>`;
+  a.participants.forEach(p=>{
+    html += `<tr><td><strong>${escapeHtml(p.name)}</strong><br/><span style="font-size:11px;color:#888">${escapeHtml(p.team||"")}</span></td>`;
+    a.criteria.forEach(c=>{
+      const v = myScores[p.id]?.[c.name] ?? "";
+      html += `<td><input type="number" min="0" max="${c.max}" class="score-input" value="${v}" oninput="updateJudgeScore('${p.id}','${escapeAttr(c.name)}',this.value)"/></td>`;
+    });
+    html += `<td class="total-cell" id="jtot-${p.id}">${sumScore(a,CURRENT.slot,p.id)??"—"}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  box.innerHTML = html;
+}
+function updateJudgeScore(pid, crit, val){
+  const a = STATE.activities[CURRENT.activity];
+  const c = a.criteria.find(x=>x.name===crit);
+  let n = Number(val);
+  if(isNaN(n)||val===""){ if(a.scores[CURRENT.slot][pid]) delete a.scores[CURRENT.slot][pid][crit]; }
+  else{
+    if(n>c.max) n=c.max; if(n<0) n=0;
+    a.scores[CURRENT.slot][pid] = a.scores[CURRENT.slot][pid]||{};
+    a.scores[CURRENT.slot][pid][crit] = n;
+  }
+  const tot = sumScore(a,CURRENT.slot,pid);
+  $("jtot-"+pid).textContent = tot ?? "—";
+}
+function submitJudgeScores(){ pushToCloud().then(()=>toast("Scores submitted & synced","ok")); }
+
+/* ---------- Super Admin view ---------- */
+function renderAdmin(){
+  const acts = Object.keys(STATE.activities);
+  const configured = acts.filter(n=>STATE.activities[n].criteria.length && STATE.activities[n].participants.length).length;
+  let judged = 0, parts=0;
+  acts.forEach(n=>{
+    const a = STATE.activities[n];
+    parts += a.participants.length;
+    JUDGE_SLOTS.forEach(j=>{
+      if(Object.keys(a.scores[j]||{}).length) judged++;
+    });
+  });
+  $("statActivities").textContent = configured;
+  $("statJudged").textContent = judged;
+  $("statParticipants").textContent = parts;
+
+  let html = "";
+  ACTIVITIES.forEach(name=>{
+    const a = STATE.activities[name];
+    const has = !!a;
+    const crit = has? a.criteria.length : 0;
+    const ppl = has? a.participants.length : 0;
+    const judgeHits = has ? JUDGE_SLOTS.filter(j=>Object.keys(a.scores[j]||{}).length>0).length : 0;
+    const statusPill = judgeHits===5 ? `<span class="pill ok">All 5 judged</span>`
+                     : judgeHits>0 ? `<span class="pill pending">${judgeHits}/5 judged</span>`
+                     : has && (crit||ppl) ? `<span class="pill pending">Setup</span>`
+                     : `<span class="pill none">Empty</span>`;
+    html += `<details><summary>${escapeHtml(name)} &nbsp; ${statusPill}</summary>
+      <div style="font-size:13px;color:#444;margin-bottom:10px">Criteria: ${crit} · Participants: ${ppl} · Judges submitted: ${judgeHits}/5</div>
+      ${has && ppl ? renderAdminTable(a) : "<em style='color:#888'>No data yet</em>"}
+    </details>`;
+  });
+  $("adminOverview").innerHTML = html;
+}
+function renderAdminTable(a){
+  const rows = a.participants.map(p=>{
+    const totals = JUDGE_SLOTS.map(s=>sumScore(a,s,p.id));
+    const valid = totals.filter(t=>t!==null);
+    const avg = valid.length ? valid.reduce((x,y)=>x+y,0)/valid.length : null;
+    return {p,totals,avg};
+  }).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+  let h = `<div style="overflow-x:auto"><table><thead><tr><th>Rank</th><th>Participant</th><th>Team</th><th>J1</th><th>J2</th><th>J3</th><th>J4</th><th>J5</th><th>Avg</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    const rc = i<3 && r.avg!==null ? `rank-${i+1}` : "";
+    h += `<tr class="${rc}"><td>${i+1}</td><td>${escapeHtml(r.p.name)}</td><td>${escapeHtml(r.p.team||"")}</td>`;
+    r.totals.forEach(t=> h += `<td>${t??"—"}</td>`);
+    h += `<td class="total-cell">${r.avg!==null?r.avg.toFixed(1):"—"}</td></tr>`;
+  });
+  return h+"</tbody></table></div>";
+}
+
+/* ---------- Exports ---------- */
+function downloadActivityCSV(){
+  const act = CURRENT.activity;
+  const csv = buildActivityCSV(act, STATE.activities[act]);
+  downloadFile(csv, `${slug(act)}_results.csv`, "text/csv");
+}
+function buildActivityCSV(name,a){
+  if(!a || !a.participants.length) return "No data";
+  const lines = [`Activity,${csvCell(name)}`,""];
+  const header = ["Rank","Participant","Team"];
+  JUDGE_SLOTS.forEach((s,i)=>{
+    a.criteria.forEach(c=> header.push(`${c.name} (J${i+1})`));
+    header.push(`J${i+1} Total`);
+  });
+  header.push("Average");
+  lines.push(header.map(csvCell).join(","));
+  const rows = a.participants.map(p=>{
+    const totals = JUDGE_SLOTS.map(s=>sumScore(a,s,p.id));
+    const valid = totals.filter(t=>t!==null);
+    const avg = valid.length ? valid.reduce((x,y)=>x+y,0)/valid.length : null;
+    return {p,totals,avg};
+  }).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+  rows.forEach((r,i)=>{
+    const row = [i+1, r.p.name, r.p.team||""];
+    JUDGE_SLOTS.forEach((s,idx)=>{
+      a.criteria.forEach(c=> row.push(a.scores[s][r.p.id]?.[c.name] ?? ""));
+      row.push(r.totals[idx]??"");
+    });
+    row.push(r.avg!==null? r.avg.toFixed(2):"");
+    lines.push(row.map(csvCell).join(","));
+  });
+  return lines.join("\n");
+}
+function downloadMasterExcel(){
+  /* Build a multi-section CSV (opens cleanly in Excel) */
+  let out = [`Genesis 2026 · Master Consolidated Results`, `Generated,${new Date().toLocaleString()}`, ""];
+  ACTIVITIES.forEach(name=>{
+    const a = STATE.activities[name];
+    out.push("=".repeat(30));
+    if(!a || !a.participants.length){ out.push(`${csvCell(name)},NO DATA`); out.push(""); return; }
+    out.push(buildActivityCSV(name,a));
+    out.push("");
+  });
+  downloadFile(out.join("\n"), `genesis2026_master_${new Date().toISOString().slice(0,10)}.csv`, "text/csv");
+}
+function csvCell(v){
+  const s = String(v??"");
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+}
+function downloadFile(content, name, mime){
+  const blob = new Blob([content],{type:mime});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function downloadCredsCSV(){
+  const lines = ["Role,Activity,Username,Password"];
+  lines.push(`Super Admin,-,${SUPER_ADMIN.user},${SUPER_ADMIN.pass}`);
+  ALL_CREDS.forEach(c=>{
+    lines.push(`Coordinator,${csvCell(c.activity)},${c.coordinator.user},${c.coordinator.pass}`);
+    lines.push(`Judge 01,${csvCell(c.activity)},${c.judge01.user},${c.judge01.pass}`);
+    lines.push(`Judge 02,${csvCell(c.activity)},${c.judge02.user},${c.judge02.pass}`);
+  });
+  downloadFile(lines.join("\n"),"genesis2026_credentials.csv","text/csv");
+}
+
+/* ---------- Cloud sync ---------- */
+async function pushToCloud(){
+  if(!API_URL){ persistLocal(); toast("Saved locally (no cloud configured)","ok"); return; }
+  try{
+    const ctrl = new AbortController(); const t = setTimeout(()=>ctrl.abort(),10000);
+    const res = await fetch(API_URL, {
+      method:"POST", redirect:"follow",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({action:"save", state:STATE}),
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    const data = await res.json();
+    if(data.ok){ persistLocal(); setConn(true); }
+    else throw new Error(data.err||"save failed");
+  }catch(e){
+    console.warn(e); persistLocal(); setConn(false);
+    toast("Cloud save failed — saved locally. "+e.message,"err");
+  }
+}
+async function syncFromCloud(silent){
+  persistLocal(); /* keep local fresh */
+  if(!API_URL){ loadLocal(); setConn(false); return; }
+  try{
+    const ctrl = new AbortController(); const t = setTimeout(()=>ctrl.abort(),10000);
+    const res = await fetch(API_URL,{redirect:"follow",signal:ctrl.signal});
+    clearTimeout(t);
+    const data = await res.json();
+    if(data.ok && data.state){ STATE = data.state; if(!STATE.activities) STATE.activities={}; persistLocal(); setConn(true); if(!silent) toast("Synced from cloud","ok"); }
+    else throw new Error("bad response");
+  }catch(e){
+    console.warn(e); loadLocal(); setConn(false);
+    if(!silent) toast("Cloud sync failed — using local data","err");
+  }
+  /* re-render whatever view is active */
+  if(CURRENT.role==="coordinator") renderCoordinator();
+  else if(CURRENT.role==="judge") renderJudge();
+  else if(CURRENT.role==="admin") renderAdmin();
+}
+function persistLocal(){ localStorage.setItem("gen2026_state", JSON.stringify(STATE)); }
+function loadLocal(){ try{ const s = localStorage.getItem("gen2026_state"); if(s) STATE = JSON.parse(s); if(!STATE.activities) STATE.activities={}; }catch(e){} }
+function setConn(ok){
+  $("connStatus").innerHTML = `<span class="status-dot ${ok?'ok':'err'}"></span>${ok?'Cloud connected':'Offline / Local'}`;
+}
+
+/* ---------- Settings ---------- */
+function openSettings(){
+  $("settingsModal").classList.add("open");
+  $("apiUrl").value = API_URL;
+  $("apiStatusText").textContent = API_URL ? "Configured" : "Not configured";
+  $("apiDot").className = "status-dot "+(API_URL?"ok":"");
+}
+function closeSettings(){ $("settingsModal").classList.remove("open"); }
+async function saveSettings(){
+  API_URL = $("apiUrl").value.trim();
+  localStorage.setItem("gen2026_api", API_URL);
+  if(API_URL){
+    toast("Testing connection…");
+    await syncFromCloud();
+  }
+  closeSettings();
+}
+function copyBackend(){
+  navigator.clipboard.writeText(BACKEND_CODE).then(()=>toast("Backend code copied","ok"));
+}
+
+/* ---------- utils ---------- */
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHtml(s).replace(/'/g,"\\'")}
+
+/* ---------- Init ---------- */
+function init(){
+  populateActivityDropdown();
+  loadLocal();
+  if(API_URL){ syncFromCloud(true); }
+  else setConn(false);
+}
+init();
+</script>
+</body>
+</html>
